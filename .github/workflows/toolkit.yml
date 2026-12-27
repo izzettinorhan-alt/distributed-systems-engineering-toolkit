@@ -1,0 +1,20 @@
+name: JOS05-JA Toolkit QA
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  reader-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify SHA-256 and extract
+        run: |
+          sha256sum -c JOS05_JA_TOOLKIT_v0.13.0_READER_SHA256.txt
+          python -m zipfile -t JOS05_JA_TOOLKIT_v0.13.0_READER.zip
+          python -m zipfile -e JOS05_JA_TOOLKIT_v0.13.0_READER.zip reader
+      - name: Run full test suite
+        working-directory: reader
+        run: python -m unittest discover -v
